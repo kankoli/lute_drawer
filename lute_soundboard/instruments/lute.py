@@ -27,7 +27,8 @@ class Brussels0164(LuteSoundboard):
         self.form_bottom = self.geo.reflect(self.top_3, self.form_center)
         self.bridge = self.geo.translate_x(self.form_bottom, -self.unit)
 
-        self._soundhole_center = self.geo.divide_distance(self.top_3, self.form_center, 3)[0]
+        first_trisection, _ = self.geo.divide_distance(self.top_3, self.form_center, 3)
+        self._soundhole_center = first_trisection
         self._soundhole_radius = self.top_3.distance(self._soundhole_center)
 
         self.point_neck_joint = self.geo.reflect(self.bridge, self._soundhole_center)
@@ -43,8 +44,8 @@ class Brussels0164(LuteSoundboard):
 class Brussels0404(LuteSoundboard):
     top_arc = TopArcType3()
     neck_profile = NeckManual()
-    soundhole_sizing = SoundholeFixedFraction(0.5)
-    lower_arc_builder = SimpleBlendScaled(2.0)
+    soundhole_sizing = SoundholeFixedFraction(fraction=0.5)
+    lower_arc_builder = SimpleBlendScaled(scale=2.0)
 
     def _make_spine_points(self) -> None:
         half_vesica = self.geo.circle_by_center_and_radius(self.waist_2, 2 * self.unit)
