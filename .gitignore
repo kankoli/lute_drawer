@@ -197,3 +197,7 @@ Temporary Items
 lute_geometry_forum/
 output/*
 output_svg/*
+
+# Local npm metadata
+/package.json
+/package-lock.json
