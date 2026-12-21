@@ -48,6 +48,9 @@ class Brussels0404(LuteSoundboard):
     lower_arc_builder = SimpleBlendScaled(scale=2.0)
 
     def _make_spine_points(self) -> None:
+        # In “Brussels #0404 Geometry” (jdowning, post 78824), R3 spans
+        # half the board width. By symmetry, either vesica circle gives the
+        # same two intersections with the spine, so one circle suffices here.
         half_vesica = self.geo.circle_by_center_and_radius(self.waist_2, 2 * self.unit)
         intersections = self.spine.intersection(half_vesica)
         self._vesica_piscis_intersections = intersections

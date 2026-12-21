@@ -87,11 +87,15 @@ class SmallSoundholesTurkish(SmallSoundholeStrategy):
 
 class SmallSoundholesBrussels0164(SmallSoundholeStrategy):
     def build(self, lute) -> Sequence:
+        # In jdowning's “Brussels 0164 Sound hole Geometry” (post 78812),
+        # the centers lie on a 3:4:5 triangle. Taking one third of the main
+        # radius as a step gives four steps along the spine and three across.
         radius = float(lute.soundhole_radius) / 3.0
         axis = lute.geo.simple_point(lute.geo.translate_x(lute.soundhole_center, 4.0 * radius))
         line = lute.spine.perpendicular_line(axis)
         locator = lute.geo.circle_by_center_and_radius(axis, 3.0 * radius)
         centres = [lute.geo.simple_point(p) for p in locator.intersection(line)]
+        # Each opening is one quarter of the main opening in diameter.
         return [lute.geo.circle_by_center_and_radius(c, float(lute.soundhole_radius) / 4.0) for c in centres]
 
 

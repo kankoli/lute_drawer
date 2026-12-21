@@ -57,6 +57,9 @@ class HannaNahatOud(LuteSoundboard):
     unit_mm = 365 / 4
 
     def _make_spine_points(self) -> None:
+        # In jdowning's “1921 Hanna Nahat Geometry” (Mike's Oud Forums, post
+        # 77911), X–B measures 3/4 unit and B–F one unit. B is the front
+        # edge of the bridge. These proportions were fitted to a photograph.
         self.bridge = self.geo.translate_x(self.form_center, 3 * self.unit / 4)
         self.form_bottom = self.geo.translate_x(self.bridge, self.unit)
 
