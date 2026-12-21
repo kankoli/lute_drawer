@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import importlib
 import sys
 from datetime import datetime
@@ -25,6 +24,7 @@ from lute_bowl.ribbon_bowl import (
     normalize_outline_points,
     ribbon_surface_grid,
 )
+from lute_bowl.ribbon_presets import load_presets, save_preset
 from plotting.ribs import save_outline_projection_png
 from plotting.bowl import set_axes_equal_3d
 
@@ -477,21 +477,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     preset_path = PROJECT_ROOT / "output" / "ribbon_bowl_presets.json"
 
-    def _load_presets() -> dict[str, dict]:
-        if not preset_path.exists():
-            return {}
-        try:
-            with preset_path.open("r", encoding="utf-8") as handle:
-                data = json.load(handle)
-            return {str(k): v for k, v in data.items()} if isinstance(data, dict) else {}
-        except Exception:
-            return {}
-
-    def _save_presets(data: dict[str, dict]) -> None:
-        preset_path.parent.mkdir(parents=True, exist_ok=True)
-        with preset_path.open("w", encoding="utf-8") as handle:
-            json.dump(data, handle, indent=2, sort_keys=True)
-
     def _rotation_matrix(axis: np.ndarray, angle: float) -> np.ndarray:
         axis = np.asarray(axis, dtype=float)
         axis /= np.linalg.norm(axis) + 1e-12
@@ -920,11 +905,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         facecolor="0.98",
     )
 
-    def _refresh_preset_list() -> None:
-        names = sorted(_load_presets().keys())
-        preset_dropdown.set_items(names if names else ["(none)"])
-
-    _refresh_preset_list()
+    def _preset_error(action: str, exc: Exception) -> None:
+        message = f"Could not {action} presets"
+        preset_value_text.set_text(f"{message} | {exc}")
+        print(f"{message} ({preset_path}): {exc}", file=sys.stderr)
+        fig.canvas.draw_idle()
 
     def _current_preset_name() -> str:
         name = preset_box.text.strip()
@@ -948,8 +933,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     def _save_preset() -> None:
         name = _current_preset_name()
-        data = _load_presets()
-        data[name] = {
+        settings = {
             "lute": _class_path(type(lute)),
             "width_u": float(width) / float(lute.unit),
             "top_s": float(top_s),
@@ -958,14 +942,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             "bottom_z_u": float(bottom_z_offset) / float(lute.unit),
             "ribs": int(rib_count),
         }
-        _save_presets(data)
+        try:
+            data = save_preset(preset_path, name, settings)
+        except (OSError, ValueError, TypeError) as exc:
+            _preset_error("save", exc)
+            return
+        preset_dropdown.set_items(sorted(data))
         preset_value_text.set_text(f"Preset | {name}")
-        _refresh_preset_list()
         fig.canvas.draw_idle()
 
     def _load_preset() -> None:
         name = _current_preset_name()
-        data = _load_presets()
+        try:
+            data = load_presets(preset_path)
+        except (OSError, ValueError) as exc:
+            _preset_error("load", exc)
+            return
         preset = data.get(name)
         if not isinstance(preset, dict):
             return
@@ -1061,6 +1053,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     ribs_value_text.set_text(_format_rib_count(rib_count))
     lute_value_text.set_text(_format_lute_label())
     preset_value_text.set_text(f"Preset | {preset_box.text}")
+    try:
+        preset_dropdown.set_items(sorted(load_presets(preset_path)) or ["(none)"])
+    except (OSError, ValueError) as exc:
+        _preset_error("list", exc)
     export_value_text.set_text("Plane PNG | ready")
 
     width_reset.on_clicked(lambda _event: width_slider.set_val(default_width))
