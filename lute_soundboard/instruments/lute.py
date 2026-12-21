@@ -5,14 +5,14 @@ from typing import List, Tuple
 
 from ..base import LuteSoundboard
 from ..lower_arcs import SimpleBlendDynamic, SimpleBlendScaled
-from ..neck_profiles import NeckManual, NeckThroughTop2
+from ..neck_profiles import NeckManual
 from ..soundholes import SmallSoundholesBrussels0164, SoundholeFixedFraction
 from ..top_arcs import TopArcType1, TopArcType3
 
 
 class Brussels0164(LuteSoundboard):
     top_arc = TopArcType1()
-    neck_profile = NeckThroughTop2()
+    neck_profile = NeckManual()
     small_soundhole_strategy = SmallSoundholesBrussels0164()
     lower_arc_builder = SimpleBlendDynamic(
         lambda lute: lute.soundhole_center.distance(lute.form_center)
@@ -21,9 +21,8 @@ class Brussels0164(LuteSoundboard):
     )
 
     def _make_spine_points(self) -> None:
-        # Shortcut to a half-sized vesica pisces (2 * unit arc type 1 -> 1 * unit)
-        # top_3 falls onto the upper intersection
-        # Lower intersection
+        # In the half-sized vesica, top_3 is the upper intersection. Its
+        # reflection through the form center gives the lower intersection.
         self.form_bottom = self.geo.reflect(self.top_3, self.form_center)
         self.bridge = self.geo.translate_x(self.form_bottom, -self.unit)
 
@@ -31,8 +30,8 @@ class Brussels0164(LuteSoundboard):
         self._soundhole_center = first_trisection
         self._soundhole_radius = self.top_3.distance(self._soundhole_center)
 
+        # The soundhole center bisects the interval from the bridge to the neck joint.
         self.point_neck_joint = self.geo.reflect(self.bridge, self._soundhole_center)
-
 
     def measurement_pairs(self) -> List[Tuple[str, float]]:
         pairs = super().measurement_pairs()
