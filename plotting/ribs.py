@@ -27,7 +27,7 @@ GRID_MM = 50.0
 MIN_PANEL_IN = 2.0
 LABEL_CLEARANCE_MM = 2.0
 LABEL_OFFSET_FRAC = 0.15
-PRINT_SCALE = 1.0858863476947622  # printer calibration: scale so a 50mm grid prints at 50mm
+PRINT_SCALE = 1.0783468913017853  # printer calibration: scale so a 50mm grid prints at 50mm
 
 
 def plot_rib_surfaces(

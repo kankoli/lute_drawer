@@ -139,6 +139,7 @@ class LuteSoundboard(ABC):
             ("Form Length", self.form_bottom.distance(self.form_top)),
             ("Neck to Bottom", self.form_bottom.distance(self.point_neck_joint)),
             ("Neck to Bridge", self.point_neck_joint.distance(self.bridge)),
+            ("Neck to Form Center", self.point_neck_joint.distance(self.form_center)),
             ("(1/3-Neck) Scale", (3 / 2) * self.point_neck_joint.distance(self.bridge)),
             ("(1/3-Neck) Neck length", (1 / 2) * self.point_neck_joint.distance(self.bridge)),
             ("(Half-Neck) Scale", 2 * self.point_neck_joint.distance(self.bridge)),
