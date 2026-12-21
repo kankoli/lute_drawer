@@ -68,16 +68,20 @@ class PlanarBowlGeneratorTests(unittest.TestCase):
                 expected_z = curve(x_pos)
                 self.assertAlmostEqual(float(apex[1]), expected_z, places=6)
 
+        neck = sections[0]
+        self.assertGreater(neck.radius, 0.0)
+        np.testing.assert_allclose(rib_outlines[2][0, 1:], neck.apex)
+        np.testing.assert_allclose([rib_outlines[0][0, 2], rib_outlines[-1][0, 2]], 0.0, atol=1e-9)
         for rib in rib_outlines:
-            self.assertAlmostEqual(rib[0, 2], 0.0)
-            self.assertAlmostEqual(rib[-1, 2], 0.0)
+            self.assertAlmostEqual(np.linalg.norm(rib[0, 1:] - neck.center), neck.radius)
+            np.testing.assert_allclose(rib[-1, 1:], sections[-1].center)
             if rib.shape[0] > 2:
                 interior_z = rib[1:-1, 2]
                 self.assertTrue(np.all(np.isfinite(interior_z)))
                 self.assertGreaterEqual(float(interior_z.min()), 0.0)
 
-        self.assertAlmostEqual(sections[0][2], 0.0)
-        self.assertAlmostEqual(sections[-1][2], 0.0)
+        self.assertAlmostEqual(sections[-1].radius, 0.0)
+        self.assertAlmostEqual(sections[-1].center[1], 0.0)
 
     @mock.patch("plotting.svg.SvgRenderer.draw", autospec=True)
     def test_build_bowl_enforces_minimum_rib_count(self, mock_draw):

@@ -190,7 +190,12 @@ class CircularSectionCurve(BaseSectionCurve):
         *,
         mode: str = "angle",
     ) -> list[np.ndarray]:
-        """Return evenly spaced YZ points between two points on the curve."""
+        """Sample the shorter arc, preferring the apex when the detour is modest.
+
+        If the apex lies on the longer arc, use it when that arc is at most
+        twice the length of the shorter one. In that case reserve an interior
+        sample for the apex and space the remaining points on either side.
+        """
         if count < 2:
             raise ValueError("count must be at least 2")
         if self.is_degenerate:
@@ -201,7 +206,18 @@ class CircularSectionCurve(BaseSectionCurve):
 
         theta_start = self.angle_of_point(start_yz)
         theta_end = self.angle_of_point(end_yz)
-        thetas = np.linspace(theta_start, theta_end, count)
+        span = math.remainder(theta_end - theta_start, math.tau)
+        thetas = np.linspace(theta_start, theta_start + span, count)
+        long_span = span - math.copysign(math.tau, span)
+        direction = math.copysign(1.0, long_span)
+        apex_offset = (direction * (self.angle_of_point(self.apex) - theta_start)) % math.tau
+        if count > 2 and abs(long_span) <= 2 * abs(span) and _EPS < apex_offset < abs(long_span) - _EPS:
+            intervals = count - 1
+            split = round(intervals * apex_offset / abs(long_span))
+            split = max(1, min(intervals - 1, split))
+            apex_angle = theta_start + direction * apex_offset
+            thetas[:split] = np.linspace(theta_start, apex_angle, split, endpoint=False)
+            thetas[split:] = np.linspace(apex_angle, theta_start + long_span, count - split)
         return [self.point_at_angle(theta) for theta in thetas]
 
     def sample_points(self, n: int = 200) -> np.ndarray:
