@@ -1,0 +1,56 @@
+"""European lute soundboard constructions."""
+from __future__ import annotations
+
+from typing import List, Tuple
+
+from ..base import LuteSoundboard
+from ..lower_arcs import SimpleBlendDynamic, SimpleBlendScaled
+from ..neck_profiles import NeckManual, NeckThroughTop2
+from ..soundholes import SmallSoundholesBrussels0164, SoundholeFixedFraction
+from ..top_arcs import TopArcType1, TopArcType3
+
+
+class Brussels0164(LuteSoundboard):
+    top_arc = TopArcType1()
+    neck_profile = NeckThroughTop2()
+    small_soundhole_strategy = SmallSoundholesBrussels0164()
+    lower_arc_builder = SimpleBlendDynamic(
+        lambda lute: lute.soundhole_center.distance(lute.form_center)
+        if getattr(lute, "soundhole_center", None) is not None
+        else lute.unit,
+    )
+
+    def _make_spine_points(self) -> None:
+        # Shortcut to a half-sized vesica pisces (2 * unit arc type 1 -> 1 * unit)
+        # top_3 falls onto the upper intersection
+        # Lower intersection
+        self.form_bottom = self.geo.reflect(self.top_3, self.form_center)
+        self.bridge = self.geo.translate_x(self.form_bottom, -self.unit)
+
+        self._soundhole_center = self.geo.divide_distance(self.top_3, self.form_center, 3)[0]
+        self._soundhole_radius = self.top_3.distance(self._soundhole_center)
+
+        self.point_neck_joint = self.geo.reflect(self.bridge, self._soundhole_center)
+
+
+    def measurement_pairs(self) -> List[Tuple[str, float]]:
+        pairs = super().measurement_pairs()
+        if self.soundhole_radius:
+            pairs.append(("Soundhole radius", self.soundhole_radius))
+        return pairs
+
+
+class Brussels0404(LuteSoundboard):
+    top_arc = TopArcType3()
+    neck_profile = NeckManual()
+    soundhole_sizing = SoundholeFixedFraction(0.5)
+    lower_arc_builder = SimpleBlendScaled(2.0)
+
+    def _make_spine_points(self) -> None:
+        half_vesica = self.geo.circle_by_center_and_radius(self.waist_2, 2 * self.unit)
+        intersections = self.spine.intersection(half_vesica)
+        self._vesica_piscis_intersections = intersections
+        self.form_bottom = self.geo.pick_point_furthest_from(self.form_top, intersections)
+        self.bridge = self.geo.translate_x(self.form_bottom, -self.unit)
+        self._soundhole_center = self.geo.pick_point_closest_to(self.form_top, intersections)
+        self.point_neck_joint = self.geo.reflect(self.bridge, self._soundhole_center)

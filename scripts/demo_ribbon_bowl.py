@@ -920,14 +920,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     def _set_lute_by_path(path: str) -> None:
         nonlocal lute_choices
-        for idx, (candidate, _) in enumerate(lute_choices):
-            if candidate == path:
-                _set_lute_by_index(idx)
-                return
         try:
             cls = _resolve_class(path)
         except Exception:
             return
+        for idx, (_, candidate) in enumerate(lute_choices):
+            if candidate is cls:
+                _set_lute_by_index(idx)
+                return
         lute_choices.insert(0, (path, cls))
         _set_lute_by_index(0)
 
