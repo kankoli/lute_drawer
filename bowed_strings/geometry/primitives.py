@@ -53,18 +53,37 @@ class Outline:
         margin = self.length / 50
         extent = max(x for arc in self.arcs for x, _ in arc.sample_points())
         top = 0
+        bottom = self.length
         if construction:
-            extent = max(extent, max(abs(float(a.center.x)) for a in self.arcs))
-            top = min(top, min(float(a.center.y) for a in self.arcs))
+            extent = max(
+                extent,
+                max(abs(float(arc.center.x)) + float(arc.radius) for arc in self.arcs),
+            )
+            top = min(
+                top,
+                min(float(arc.center.y) - float(arc.radius) for arc in self.arcs),
+            )
+            bottom = max(
+                bottom,
+                max(float(arc.center.y) + float(arc.radius) for arc in self.arcs),
+            )
         extent += margin
-        height = self.length - top + 2 * margin
+        height = bottom - top + 2 * margin
         drawing = svgwrite.Drawing(str(path), size=("100%", "100%"))
         drawing.viewbox(-extent, top - margin, 2 * extent, height)
         if construction:
             guides = drawing.g(stroke="#96a6a8", stroke_width=pen / 2, id="construction")
             guides.add(drawing.line((0, 0), (0, self.length)))
             for arc in self.arcs:
-                centre = tuple(map(float, arc.center))
+                centre = (float(arc.center.x), float(arc.center.y))
+                guides.add(drawing.circle(
+                    center=centre,
+                    r=float(arc.radius),
+                    fill="none",
+                    stroke="#96a6a8",
+                    stroke_width=pen / 2,
+                    stroke_dasharray="2,2",
+                ))
                 for end in (arc.point1, arc.point2):
                     guides.add(drawing.line(centre, tuple(map(float, end))))
             drawing.add(guides)
