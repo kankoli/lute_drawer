@@ -1,7 +1,7 @@
 """Bohemian viola d’amore construction from Coates, Figs. 74–75."""
 
 from .base import ViolaDAmoreBase
-from .choices import (CornerStations, LowerBoutLayout, NeckShoulder, ReturnRadii,
+from .choices import (BohemianCornerStations, LowerBoutLayout, NeckShoulder, ReturnRadii,
                       UpperBoutLayout, WaistRadius, WaistStation, WaistWidth)
 
 
@@ -21,7 +21,7 @@ class BohemianViolaDAmore(ViolaDAmoreBase):
                                  radius_ratio=1, radius_unit="m")
     neck_shoulder = NeckShoulder(neck_ratio=1/4, neck_unit="M",
                                  shoulder_ratio=1/2, shoulder_unit="m")
-    corner_stations = CornerStations(upper_fraction=1/2,
+    corner_stations = BohemianCornerStations(upper_fraction=1/2,
                                      lower_offset_ratio=1/4, lower_offset_unit="m")
 
     def build(self):

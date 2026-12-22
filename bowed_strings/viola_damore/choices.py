@@ -1,100 +1,149 @@
-"""Compass-choice strategies whose openings are measured from M and m."""
+"""Typed, composable compass choices for viola d’amore constructions."""
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import Generic, TypeVar
 
 
-class CompassChoice:
-    def __init__(self, ratio, unit):
-        if unit not in ("M", "m"):
-            raise ValueError("Compass unit must be 'M' or 'm'")
+Resolved = TypeVar("Resolved")
+
+
+class LayoutChoice(ABC, Generic[Resolved]):
+    """Base interface for a strategy that resolves construction data."""
+
+    @abstractmethod
+    def resolve(self, instrument) -> Resolved:
+        """Resolve this choice using the instrument's named construction units."""
+
+
+class CompassChoice(LayoutChoice[float]):
+    """A compass opening expressed as a ratio of M, m, or BD."""
+
+    def __init__(self, ratio: float, unit: str):
+        if unit not in ("M", "m", "BD"):
+            raise ValueError("Compass unit must be 'M', 'm', or 'BD'")
         self.ratio = ratio
         self.unit = unit
 
-    def value(self, instrument):
+    def resolve(self, instrument) -> float:
         return self.ratio * getattr(instrument, self.unit)
 
 
 class WaistStation(CompassChoice):
-    """Distance from B to the waist station."""
     def __init__(self, ratio=2, unit="m"):
         super().__init__(ratio, unit)
 
 
 class WaistWidth(CompassChoice):
-    """Full waist width."""
     def __init__(self, ratio=5/4, unit="M"):
         super().__init__(ratio, unit)
 
 
 class WaistRadius(CompassChoice):
-    """Radius of the main waist circle."""
     def __init__(self, ratio=1, unit="m"):
         super().__init__(ratio, unit)
 
 
-class ReturnRadii:
-    """Independent compass choices for the upper and lower corner returns."""
+@dataclass(frozen=True)
+class ReturnRadiusValues:
+    upper: float
+    lower: float
+
+
+class ReturnRadii(LayoutChoice[ReturnRadiusValues]):
     def __init__(self, upper_ratio=3/10, upper_unit="m",
                  lower_ratio=3/10, lower_unit="M"):
         self.upper = CompassChoice(upper_ratio, upper_unit)
         self.lower = CompassChoice(lower_ratio, lower_unit)
 
-    def values(self, instrument):
-        return self.upper.value(instrument), self.lower.value(instrument)
+    def resolve(self, instrument) -> ReturnRadiusValues:
+        return ReturnRadiusValues(self.upper.resolve(instrument),
+                                  self.lower.resolve(instrument))
 
 
-class LowerBoutLayout:
-    """Full lower-bout width and main arc radius."""
+@dataclass(frozen=True)
+class LowerBoutValues:
+    full_width: float
+    radius: float
+
+
+class LowerBoutLayout(LayoutChoice[LowerBoutValues]):
     def __init__(self, width_ratio=5/8, width_unit="BD", radius_ratio=1, radius_unit="M"):
-        self.width_ratio, self.width_unit = width_ratio, width_unit
-        self.radius_ratio, self.radius_unit = radius_ratio, radius_unit
+        self.width = CompassChoice(width_ratio, width_unit)
+        self.radius = CompassChoice(radius_ratio, radius_unit)
 
-    def values(self, instrument):
-        return (self.width_ratio * getattr(instrument, self.width_unit),
-                self.radius_ratio * getattr(instrument, self.radius_unit))
+    def resolve(self, instrument) -> LowerBoutValues:
+        return LowerBoutValues(self.width.resolve(instrument),
+                               self.radius.resolve(instrument))
 
 
-class UpperBoutLayout:
-    """Upper widest station, half-width, main radius, and side-arc placement."""
-    def __init__(self, station_ratio=1/2, station_unit="M",
+@dataclass(frozen=True)
+class UpperBoutValues:
+    station: float
+    half_width: float
+    radius: float
+    side_offset: float
+    side_radius: float
+
+
+class UpperBoutLayout(LayoutChoice[UpperBoutValues]):
+    def __init__(self, station_ratio=1/2, station_unit="M+m",
                  half_width_ratio=5/4, half_width_unit="m",
                  radius_ratio=1, radius_unit="m",
                  side_offset_ratio=2, side_radius_ratio=3):
         self.station_ratio, self.station_unit = station_ratio, station_unit
-        self.half_width_ratio, self.half_width_unit = half_width_ratio, half_width_unit
-        self.radius_ratio, self.radius_unit = radius_ratio, radius_unit
+        self.half_width = CompassChoice(half_width_ratio, half_width_unit)
+        self.radius = CompassChoice(radius_ratio, radius_unit)
         self.side_offset_ratio, self.side_radius_ratio = side_offset_ratio, side_radius_ratio
 
-    def values(self, instrument):
+    def resolve(self, instrument) -> UpperBoutValues:
         station_basis = (instrument.M + instrument.m
                          if self.station_unit == "M+m"
                          else getattr(instrument, self.station_unit))
-        return (
-            self.station_ratio * station_basis,
-            self.half_width_ratio * getattr(instrument, self.half_width_unit),
-            self.radius_ratio * getattr(instrument, self.radius_unit),
-            self.side_offset_ratio * self.radius_ratio * getattr(instrument, self.radius_unit),
-            self.side_radius_ratio * self.radius_ratio * getattr(instrument, self.radius_unit),
+        radius = self.radius.resolve(instrument)
+        return UpperBoutValues(
+            station=self.station_ratio * station_basis,
+            half_width=self.half_width.resolve(instrument),
+            radius=radius,
+            side_offset=self.side_offset_ratio * radius,
+            side_radius=self.side_radius_ratio * radius,
         )
 
 
-class NeckShoulder:
-    """Neck half-width and shoulder return radius."""
+@dataclass(frozen=True)
+class NeckShoulderValues:
+    neck_half_width: float
+    shoulder_radius: float
+
+
+class NeckShoulder(LayoutChoice[NeckShoulderValues]):
     def __init__(self, neck_ratio=1/4, neck_unit="M", shoulder_ratio=1/2, shoulder_unit="m"):
-        self.neck_ratio, self.neck_unit = neck_ratio, neck_unit
-        self.shoulder_ratio, self.shoulder_unit = shoulder_ratio, shoulder_unit
+        self.neck_half_width = CompassChoice(neck_ratio, neck_unit)
+        self.shoulder_radius = CompassChoice(shoulder_ratio, shoulder_unit)
 
-    def values(self, instrument):
-        return (self.neck_ratio * getattr(instrument, self.neck_unit),
-                self.shoulder_ratio * getattr(instrument, self.shoulder_unit))
+    def resolve(self, instrument) -> NeckShoulderValues:
+        return NeckShoulderValues(
+            self.neck_half_width.resolve(instrument),
+            self.shoulder_radius.resolve(instrument),
+        )
 
 
-class CornerStations:
-    """Upper corner interpolation and lower corner offset from the bridge."""
+@dataclass(frozen=True)
+class BohemianCornerStationValues:
+    upper: float
+    lower: float
+
+
+class BohemianCornerStations(LayoutChoice[BohemianCornerStationValues]):
+    """Corner stations used by the Bohemian viola d’amore layout."""
+
     def __init__(self, upper_fraction=1/2, lower_offset_ratio=1/4, lower_offset_unit="m"):
         self.upper_fraction = upper_fraction
-        self.lower_offset_ratio, self.lower_offset_unit = lower_offset_ratio, lower_offset_unit
+        self.lower_offset = CompassChoice(lower_offset_ratio, lower_offset_unit)
 
-    def upper(self, upper_station, waist_station):
-        return upper_station + self.upper_fraction * (waist_station - upper_station)
-
-    def lower(self, instrument):
-        return instrument.length / 2 + self.lower_offset_ratio * getattr(instrument, self.lower_offset_unit)
+    def resolve(self, instrument) -> BohemianCornerStationValues:
+        waist_station = instrument.waist_station.resolve(instrument)
+        upper_station = instrument.upper_station
+        return BohemianCornerStationValues(
+            upper=upper_station + self.upper_fraction * (waist_station - upper_station),
+            lower=instrument.length / 2 + self.lower_offset.resolve(instrument),
+        )
