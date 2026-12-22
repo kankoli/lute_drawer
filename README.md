@@ -20,3 +20,7 @@ The [shared construction](lute_soundboard/base.py) establishes these marks befor
 
 ## Reference and inspiration
 The construction notes cite jdowning’s drawings in [Mike’s Oud Forums](https://www.mikeouds.com/messageboard/viewthread.php?tid=11186) by figure or post number. The [printable thread](https://www.mikeouds.com/messageboard/viewthread.php?action=printable&tid=11186) collects the discussion and figure captions on one page.
+
+## Bowed-string drawings
+
+Run `python3 scripts/demo_viola_damores.py` to render the viola d’amore construction classes to `output_svg/viola_damore/`. See the [compass-and-straightedge instructions and reading notes](docs/coates-bowed-strings.md).

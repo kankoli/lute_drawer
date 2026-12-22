@@ -104,7 +104,7 @@ def _render_soundboard(
     include_helpers: bool,
 ) -> tuple[LuteSoundboard, Path]:
     lute = cls(display_size=display_size)
-    renderer = SvgRenderer(f"{name}_soundboard.svg", size=(lute.geo.display_size * 9, lute.geo.display_size * 6))
+    renderer = SvgRenderer(f"{name}_soundboard.svg", size=(lute.geo.display_size * 9, lute.geo.display_size * 6), output_dir="output_svg/lutes")
     objects = _core_objects(lute)
     if include_helpers:
         objects.extend(_helper_objects(lute))

@@ -1,6 +1,7 @@
 """SVG rendering helpers."""
 from __future__ import annotations
 
+import os
 import os.path
 from typing import Iterable
 
@@ -10,13 +11,12 @@ import svgwrite
 class SvgRenderer:
     """Render a collection of geometric primitives to SVG."""
 
-    def __init__(self, filename: str = "output.svg", size: tuple[int, int] = (900, 700)) -> None:
+    def __init__(self, filename: str = "output.svg", size: tuple[int, int] = (900, 700), output_dir: str = "output_svg") -> None:
         self.filename = filename
         self.size = size
 
-        self.output_dir = "output_svg"
-        if not os.path.exists(self.output_dir):
-            os.mkdir(self.output_dir)
+        self.output_dir = output_dir
+        os.makedirs(self.output_dir, exist_ok=True)
 
     def draw(self, objects: Iterable[object]) -> None:
         from utils.geo_dsl import GeoArc

@@ -69,7 +69,7 @@ class GeoArc:
         px, py = map(float, point.args)
         return (180.0 / np.pi) * np.arctan2(py - cy, px - cx)
 
-    def draw_svg(self, dwg):
+    def draw_svg(self, dwg, *, parent=None, **style):
         """Draw the arc with correct SVG flags respecting point order."""
         cx, cy = float(self.center.x), float(self.center.y)
         r = float(self.radius)
@@ -92,8 +92,10 @@ class GeoArc:
         d = f'M {start_point[0]} {start_point[1]} ' \
             f'A {r} {r} 0 {large_arc_flag} {sweep_flag} {end_point[0]} {end_point[1]}'
 
-        arc_path = dwg.path(d=d, fill='none', stroke='purple', stroke_width=1)
-        dwg.add(arc_path)
+        attributes = {'fill': 'none', 'stroke': 'purple', 'stroke_width': 1}
+        attributes.update(style)
+        arc_path = dwg.path(d=d, **attributes)
+        (dwg if parent is None else parent).add(arc_path)
         return arc_path
 
     def sample_points(self, n=100):
