@@ -1,7 +1,8 @@
 """Bohemian viola d’amore construction from Coates, Figs. 74–75."""
 
 from .base import ViolaDAmoreBase
-from .choices import ReturnRadii, WaistRadius, WaistStation, WaistWidth
+from .choices import (CornerStations, LowerBoutLayout, NeckShoulder, ReturnRadii,
+                      UpperBoutLayout, WaistRadius, WaistStation, WaistWidth)
 
 
 class BohemianViolaDAmore(ViolaDAmoreBase):
@@ -13,6 +14,15 @@ class BohemianViolaDAmore(ViolaDAmoreBase):
     waist_radius = WaistRadius(ratio=1, unit="m")
     return_radii = ReturnRadii(upper_ratio=3/10, upper_unit="m",
                                lower_ratio=3/10, lower_unit="M")
+    lower_bout = LowerBoutLayout(width_ratio=5/8, width_unit="BD",
+                                 radius_ratio=1, radius_unit="M")
+    upper_bout = UpperBoutLayout(station_ratio=1/2, station_unit="M+m",
+                                 half_width_ratio=5/4, half_width_unit="m",
+                                 radius_ratio=1, radius_unit="m")
+    neck_shoulder = NeckShoulder(neck_ratio=1/4, neck_unit="M",
+                                 shoulder_ratio=1/2, shoulder_unit="m")
+    corner_stations = CornerStations(upper_fraction=1/2,
+                                     lower_offset_ratio=1/4, lower_offset_unit="m")
 
     def build(self):
         return self._construct_outline(

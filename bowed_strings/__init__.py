@@ -1,10 +1,12 @@
 """Geometric constructions for bowed-string instruments."""
 from .viola_damore import (
-    BohemianViolaDAmore, ReturnRadii, ViolaDAmoreBase, WaistRadius,
+    BohemianViolaDAmore, CornerStations, LowerBoutLayout, NeckShoulder,
+    ReturnRadii, UpperBoutLayout, ViolaDAmoreBase, WaistRadius,
     WaistStation, WaistWidth,
 )
 
 __all__ = [
-    "BohemianViolaDAmore", "ReturnRadii", "ViolaDAmoreBase",
+    "BohemianViolaDAmore", "CornerStations", "LowerBoutLayout", "NeckShoulder",
+    "ReturnRadii", "UpperBoutLayout", "ViolaDAmoreBase",
     "WaistRadius", "WaistStation", "WaistWidth",
 ]

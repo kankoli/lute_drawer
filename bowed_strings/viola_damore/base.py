@@ -17,6 +17,10 @@ class ViolaDAmoreBase(ABC):
     waist_width = None
     waist_radius = None
     return_radii = None
+    lower_bout = None
+    upper_bout = None
+    neck_shoulder = None
+    corner_stations = None
 
     def __init__(self, length=1, upper_unit_ratio=4 / 5, **choices):
         if not isfinite(length) or length <= 0:
@@ -24,11 +28,13 @@ class ViolaDAmoreBase(ABC):
         if not isfinite(upper_unit_ratio) or upper_unit_ratio <= 0:
             raise ValueError("Upper-unit ratio must be positive and finite")
         self.length = length
+        self.BD = length
         self.M = length / 4
         self.m = self.M * upper_unit_ratio
         self.major, self.minor = self.M, self.m
         self.upper_unit_ratio = upper_unit_ratio
-        for name in ("waist_station", "waist_width", "waist_radius", "return_radii"):
+        for name in ("waist_station", "waist_width", "waist_radius", "return_radii",
+                     "lower_bout", "upper_bout", "neck_shoulder", "corner_stations"):
             if choices.get(name) is not None:
                 setattr(self, name, choices[name])
             elif getattr(type(self), name, None) is not None:
@@ -39,9 +45,10 @@ class ViolaDAmoreBase(ABC):
     def _construct_outline(self, waist_station, waist_width, waist_radius, return_radii):
         length, major, minor = self.length, self.major, self.minor
         origin = Circle(length / 2 * 1j, length / 2)
-        lower = side_centre(origin, length * 5 / 16, major, True)
-        upper_station = (minor + major) / 2
-        upper = Circle(minor / 4 + upper_station * 1j, minor)
+        lower_width, lower_radius = self.lower_bout.values(self)
+        lower = side_centre(origin, lower_width / 2, lower_radius, True)
+        upper_station, upper_half, upper_radius, upper_side_offset, upper_side_radius = self.upper_bout.values(self)
+        upper = Circle(upper_half - upper_radius + upper_station * 1j, upper_radius)
 
         waist_y = waist_station.value(self)
         waist_half = waist_width.value(self) / 2
@@ -50,17 +57,19 @@ class ViolaDAmoreBase(ABC):
             raise ValueError("Waist dimensions must be positive")
         waist = Circle(waist_half + waist_r + waist_y * 1j, waist_r)
 
-        neck = major / 4
-        shoulder = tip_circle(upper, neck, minor / 2, inside=False, branch=1)
-        upper_corner_station = (upper_station + waist_y) / 2
-        lower_corner_station = length / 2 + minor / 4
+        neck, shoulder_radius = self.neck_shoulder.values(self)
+        shoulder = tip_circle(upper, neck, shoulder_radius, inside=False, branch=1)
+        upper_corner_station = self.corner_stations.upper(upper_station, waist_y)
+        lower_corner_station = self.corner_stations.lower(self)
         if not upper_station < waist_y < lower_corner_station:
             raise ValueError("Waist station must lie between upper bout and lower corner")
 
         corners = []
-        for lobe, unit, station in ((upper, minor, upper_corner_station),
-                                    (lower, major, lower_corner_station)):
-            side = Circle(lobe.centre - 2 * unit, 3 * unit)
+        for lobe, station, side_offset, side_radius in (
+            (upper, upper_corner_station, upper_side_offset, upper_side_radius),
+            (lower, lower_corner_station, 2 * lower_radius, 3 * lower_radius),
+        ):
+            side = Circle(lobe.centre - side_offset, side_radius)
             delta = station - side.centre.imag
             if abs(delta) >= side.radius:
                 raise ValueError("Corner station is outside the bout circle")
