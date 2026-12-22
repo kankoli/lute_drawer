@@ -1,6 +1,6 @@
 """Viola d’amore construction classes and compass choices."""
 from .base import ViolaDAmoreBase
-from .bohemian import BohemianViolaDAmore
+from .instruments import BohemianViolaDAmore
 from .choices import (CornerStations, LowerBoutLayout, NeckShoulder, ReturnRadii,
                       UpperBoutLayout, WaistRadius, WaistStation, WaistWidth)
 
