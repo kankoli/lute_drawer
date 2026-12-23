@@ -159,3 +159,11 @@ class BohemianCornerStations(LayoutChoice[BohemianCornerStationValues]):
             upper=upper_station + self.upper_fraction * (waist_station - upper_station),
             lower=instrument.length / 2 + self.lower_offset.resolve(instrument),
         )
+
+
+class GoldenUpperCornerStations(BohemianCornerStations):
+    """Use the first third of the upper-bout-to-waist interval for the upper corner."""
+
+    def __init__(self, lower_offset_ratio=1/4, lower_offset_unit="m"):
+        super().__init__(upper_fraction=1/3, lower_offset_ratio=lower_offset_ratio,
+                         lower_offset_unit=lower_offset_unit)

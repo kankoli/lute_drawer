@@ -1,7 +1,8 @@
 """Viola d’amore constructions with configurable compass and proportion choices."""
 
 from .base import ViolaDAmoreBase
-from .choices import (BohemianCornerStations, GoldenRectangleLowerBout, LowerBoutLayout,
+from .choices import (BohemianCornerStations, GoldenRectangleLowerBout,
+                      GoldenUpperCornerStations, LowerBoutLayout,
                       NeckShoulder, ReturnRadii,
                       UpperBoutLayout, WaistRadius, WaistStation, WaistWidth)
 
@@ -37,3 +38,10 @@ class GoldenWidthViolaDAmore(BohemianViolaDAmore):
 
     instrument_name = "golden_width"
     lower_bout = GoldenRectangleLowerBout(radius_ratio=1, radius_unit="M")
+
+
+class GoldenCornerViolaDAmore(GoldenWidthViolaDAmore):
+    """Golden-width layout with the upper corner one third toward the waist."""
+
+    instrument_name = "golden_corner"
+    corner_stations = GoldenUpperCornerStations()
