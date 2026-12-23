@@ -103,21 +103,24 @@ class UpperLowerBoutWidthRatio:
 class UpperBoutLayout(LayoutChoice[UpperBoutValues]):
     def __init__(self, station_ratio=1/2, station_unit="M+m",
                  radius_ratio=1, radius_unit="m",
-                 side_offset_ratio=2, side_radius_ratio=3):
+                 side_radius_ratio=3):
         self.station_ratio, self.station_unit = station_ratio, station_unit
         self.radius = CompassChoice(radius_ratio, radius_unit)
-        self.side_offset_ratio, self.side_radius_ratio = side_offset_ratio, side_radius_ratio
+        self.side_radius_ratio = side_radius_ratio
 
     def resolve(self, instrument) -> UpperBoutValues:
         station_basis = (instrument.M + instrument.m
                          if self.station_unit == "M+m"
                          else getattr(instrument, self.station_unit))
         radius = self.radius.resolve(instrument)
+        side_radius = self.side_radius_ratio * radius
+        if side_radius <= radius:
+            raise ValueError("Upper side radius must exceed upper bout radius")
         return UpperBoutValues(
             station=self.station_ratio * station_basis,
             radius=radius,
-            side_offset=self.side_offset_ratio * radius,
-            side_radius=self.side_radius_ratio * radius,
+            side_offset=side_radius - radius,
+            side_radius=side_radius,
         )
 
 
