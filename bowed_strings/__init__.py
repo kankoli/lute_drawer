@@ -1,6 +1,9 @@
 """Geometric constructions for bowed-string instruments."""
 from .viola_damore import (
-    BohemianViolaDAmore, GoldenWidthViolaDAmore, GoldenCornerViolaDAmore,
+    BohemianViolaDAmore, BohemianWideWaist, GoldenWidthViolaDAmore,
+    GoldenCornerViolaDAmore,
+    LambertViolaDAmore,
+    LambertWideWaistViolaDAmore,
     BohemianCornerStationValues, BohemianCornerStations, GoldenRectangleLowerBout,
     GoldenUpperCornerStations, LowerBoutLayout, NeckShoulder,
     ReturnRadii, UpperBoutLayout, UpperLowerBoutWidthRatio, ViolaDAmoreBase, WaistRadius,
@@ -8,7 +11,10 @@ from .viola_damore import (
 )
 
 __all__ = [
-    "BohemianViolaDAmore", "GoldenWidthViolaDAmore", "GoldenCornerViolaDAmore",
+    "BohemianViolaDAmore", "BohemianWideWaist", "GoldenWidthViolaDAmore",
+    "GoldenCornerViolaDAmore",
+    "LambertViolaDAmore",
+    "LambertWideWaistViolaDAmore",
     "GoldenRectangleLowerBout", "GoldenUpperCornerStations",
     "BohemianCornerStationValues", "BohemianCornerStations", "LowerBoutLayout", "NeckShoulder",
     "ReturnRadii", "UpperBoutLayout", "UpperLowerBoutWidthRatio", "ViolaDAmoreBase",

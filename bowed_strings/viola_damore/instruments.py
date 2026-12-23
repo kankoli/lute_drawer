@@ -32,6 +32,15 @@ class BohemianViolaDAmore(ViolaDAmoreBase):
         )
 
 
+class BohemianWideWaist(BohemianViolaDAmore):
+    """Bohemian layout with a wider waist and adjusted return radii."""
+
+    instrument_name = "bohemian_wide_waist"
+    waist_station = WaistStation(21 / 10, "m")
+    waist_width = WaistWidth(13 / 10, "M")
+    return_radii = ReturnRadii(1 / 4, "m", 1 / 3, "M")
+
+
 
 class GoldenWidthViolaDAmore(BohemianViolaDAmore):
     """Bohemian layout with a golden body-length-to-lower-width ratio."""
@@ -45,3 +54,16 @@ class GoldenCornerViolaDAmore(GoldenWidthViolaDAmore):
 
     instrument_name = "golden_corner"
     corner_stations = GoldenUpperCornerStations()
+
+
+class LambertViolaDAmore(GoldenWidthViolaDAmore):
+    """WIP: Jean-Nicolas Lambert layout with a neck shoulder radius of two thirds m."""
+
+    instrument_name = "lambert"
+    neck_shoulder = NeckShoulder(neck_ratio=1/4, neck_unit="M",
+                                 shoulder_ratio=4/5, shoulder_unit="m")
+    upper_bout = UpperBoutLayout(station_ratio=1/2, station_unit="M+m",
+                                 radius_ratio=3/4, radius_unit="m")
+
+class LambertWideWaistViolaDAmore(LambertViolaDAmore, BohemianWideWaist):
+    instrument_name = "lambert_side_waist"
