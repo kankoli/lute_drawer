@@ -1,7 +1,8 @@
-"""Bohemian viola d’amore construction from Coates, Figs. 74–75."""
+"""Viola d’amore constructions with configurable compass and proportion choices."""
 
 from .base import ViolaDAmoreBase
-from .choices import (BohemianCornerStations, LowerBoutLayout, NeckShoulder, ReturnRadii,
+from .choices import (BohemianCornerStations, GoldenRectangleLowerBout, LowerBoutLayout,
+                      NeckShoulder, ReturnRadii,
                       UpperBoutLayout, WaistRadius, WaistStation, WaistWidth)
 
 
@@ -17,7 +18,6 @@ class BohemianViolaDAmore(ViolaDAmoreBase):
     lower_bout = LowerBoutLayout(width_ratio=5/8, width_unit="BD",
                                  radius_ratio=1, radius_unit="M")
     upper_bout = UpperBoutLayout(station_ratio=1/2, station_unit="M+m",
-                                 half_width_ratio=5/4, half_width_unit="m",
                                  radius_ratio=1, radius_unit="m")
     neck_shoulder = NeckShoulder(neck_ratio=1/4, neck_unit="M",
                                  shoulder_ratio=1/2, shoulder_unit="m")
@@ -30,3 +30,10 @@ class BohemianViolaDAmore(ViolaDAmoreBase):
             self.waist_radius, self.return_radii,
         )
 
+
+
+class GoldenWidthViolaDAmore(BohemianViolaDAmore):
+    """Bohemian layout with a golden body-length-to-lower-width ratio."""
+
+    instrument_name = "golden_width"
+    lower_bout = GoldenRectangleLowerBout(radius_ratio=1, radius_unit="M")

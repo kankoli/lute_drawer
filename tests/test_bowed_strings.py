@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 
 import numpy as np
 
-from bowed_strings.viola_damore import BohemianViolaDAmore
+from bowed_strings.viola_damore import BohemianViolaDAmore, GoldenWidthViolaDAmore
 from bowed_strings.viola_damore.choices import ReturnRadii, WaistStation, WaistWidth
 
 def bohemian(length=1, upper_unit_ratio=4/5, **kwargs):
@@ -35,6 +35,13 @@ class BowedOutlineTests(unittest.TestCase):
             self.assertAlmostEqual(float(arc.center.x + arc.radius), half_width)
         waist = outline.arcs[4]
         self.assertAlmostEqual(float(waist.center.x - waist.radius), 5*major/8)
+
+    def test_upper_bout_width_is_four_fifths_of_lower_bout(self):
+        for construction in (BohemianViolaDAmore(), GoldenWidthViolaDAmore()):
+            outline = construction.build()
+            upper_half_width = float(outline.arcs[1].center.x + outline.arcs[1].radius)
+            lower_half_width = float(outline.arcs[7].center.x + outline.arcs[7].radius)
+            self.assertAlmostEqual(upper_half_width / lower_half_width, 4 / 5)
 
     def test_bohemian_waist_and_return_controls(self):
         for length in (1, 3):

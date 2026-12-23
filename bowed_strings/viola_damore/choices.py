@@ -76,22 +76,35 @@ class LowerBoutLayout(LayoutChoice[LowerBoutValues]):
                                self.radius.resolve(instrument))
 
 
+class GoldenRectangleLowerBout(LowerBoutLayout):
+    """Lower bout width set by a golden body-length-to-width rectangle."""
+
+    def __init__(self, radius_ratio=1, radius_unit="M"):
+        super().__init__(width_ratio=2 / (1 + 5**0.5), width_unit="BD",
+                         radius_ratio=radius_ratio, radius_unit=radius_unit)
+
+
 @dataclass(frozen=True)
 class UpperBoutValues:
     station: float
-    half_width: float
     radius: float
     side_offset: float
     side_radius: float
 
 
+@dataclass(frozen=True)
+class UpperLowerBoutWidthRatio:
+    """Fixed upper-to-lower full-width relationship used by the base layout."""
+
+    def upper_half_width(self, lower_full_width: float) -> float:
+        return lower_full_width * 4 / 5 / 2
+
+
 class UpperBoutLayout(LayoutChoice[UpperBoutValues]):
     def __init__(self, station_ratio=1/2, station_unit="M+m",
-                 half_width_ratio=5/4, half_width_unit="m",
                  radius_ratio=1, radius_unit="m",
                  side_offset_ratio=2, side_radius_ratio=3):
         self.station_ratio, self.station_unit = station_ratio, station_unit
-        self.half_width = CompassChoice(half_width_ratio, half_width_unit)
         self.radius = CompassChoice(radius_ratio, radius_unit)
         self.side_offset_ratio, self.side_radius_ratio = side_offset_ratio, side_radius_ratio
 
@@ -102,7 +115,6 @@ class UpperBoutLayout(LayoutChoice[UpperBoutValues]):
         radius = self.radius.resolve(instrument)
         return UpperBoutValues(
             station=self.station_ratio * station_basis,
-            half_width=self.half_width.resolve(instrument),
             radius=radius,
             side_offset=self.side_offset_ratio * radius,
             side_radius=self.side_radius_ratio * radius,

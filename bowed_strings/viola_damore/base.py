@@ -4,6 +4,7 @@ from abc import ABC
 from math import isfinite, sqrt
 
 from ..geometry import Circle, Construction, side_centre, tip_circle
+from .choices import UpperLowerBoutWidthRatio
 
 
 class ViolaDAmoreBase(ABC):
@@ -21,6 +22,7 @@ class ViolaDAmoreBase(ABC):
     upper_bout = None
     neck_shoulder = None
     corner_stations = None
+    upper_lower_bout_width_ratio = UpperLowerBoutWidthRatio()
 
     def __init__(self, length=1, upper_unit_ratio=4 / 5, **choices):
         if not isfinite(length) or length <= 0:
@@ -49,7 +51,10 @@ class ViolaDAmoreBase(ABC):
         lower = side_centre(origin, lower_values.full_width / 2, lower_values.radius, True)
         upper_values = self.upper_bout.resolve(self)
         self.upper_station = upper_values.station
-        upper = Circle(upper_values.half_width - upper_values.radius
+        upper_half_width = self.upper_lower_bout_width_ratio.upper_half_width(
+            lower_values.full_width
+        )
+        upper = Circle(upper_half_width - upper_values.radius
                        + upper_values.station * 1j, upper_values.radius)
 
         waist_y = waist_station.resolve(self)
