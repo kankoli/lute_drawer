@@ -1,5 +1,5 @@
 """Circle operations used by bowed-string geometric constructions."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import sqrt
 from pathlib import Path
 import svgwrite
@@ -47,6 +47,8 @@ class Outline:
     arcs: list[GeoArc]
     # Straight segments at the shoulder seam or clipped violin corner tips.
     lines: list[tuple[complex, complex]]
+    stations: list[float] = field(default_factory=list)
+    bridge_station: float | None = None
 
     def save(self, path: Path, construction: bool = False) -> None:
         pen = self.length / 750
@@ -67,6 +69,9 @@ class Outline:
                 bottom,
                 max(float(arc.center.y) + float(arc.radius) for arc in self.arcs),
             )
+            if self.stations:
+                top = min(top, min(self.stations))
+                bottom = max(bottom, max(self.stations))
         extent += margin
         height = bottom - top + 2 * margin
         drawing = svgwrite.Drawing(str(path), size=("100%", "100%"))
@@ -86,6 +91,20 @@ class Outline:
                 ))
                 for end in (arc.point1, arc.point2):
                     guides.add(drawing.line(centre, tuple(map(float, end))))
+            for station in self.stations or []:
+                guides.add(drawing.line(
+                    (-extent, station), (extent, station),
+                    stroke="#c45b32",
+                    stroke_width=pen,
+                    stroke_dasharray="6,3",
+                ))
+            if self.bridge_station is not None:
+                guides.add(drawing.line(
+                    (-extent, self.bridge_station), (extent, self.bridge_station),
+                    stroke="#2878b5",
+                    stroke_width=pen,
+                    stroke_dasharray="6,3",
+                ))
             drawing.add(guides)
         half = drawing.g(id="right-half", fill="none", stroke="#242022", stroke_width=pen)
         for arc in self.arcs:

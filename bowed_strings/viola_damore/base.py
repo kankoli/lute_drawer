@@ -98,4 +98,8 @@ class ViolaDAmoreBase(ABC):
         build.chain(neck, [shoulder, upper, top_side], top)
         build.chain(top, [top_return, waist, bottom_return], bottom)
         build.chain(bottom, [bottom_side, lower, origin], length * 1j)
+        build.outline.stations = [
+            self.upper_station, waist_y, upper_corner_station, lower_corner_station,
+        ]
+        build.outline.bridge_station = length / 2
         return build.outline
